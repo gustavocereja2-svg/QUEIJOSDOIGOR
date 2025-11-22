@@ -1,0 +1,22 @@
+{
+  "name": "Queijaria Mobile",
+  "short_name": "Queijaria",
+  "description": "Sistema mobile para controle de estoque",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#fff0e1",
+  "theme_color": "#b50000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "../PHP/LAYOUT/queijo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../PHP/LAYOUT/queijo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#b50000" />
+
+    <link
+      rel="shortcut icon"
+      href="./PHP/LAYOUT/queijo.png"
+      type="image/x-icon"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+
+    <style>
+      body {
+        background-color: #fff0e1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .login-container {
+        max-width: 400px;
+        width: 100%;
+      }
+
+      .login-card {
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        background-color: white;
+      }
+
+      .btn-login {
+        background-color: #d40000;
+        color: white;
+        border: none;
+        transition: all 0.3s;
+      }
+
+      .btn-login:hover {
+        background-color: #b30000;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(212, 0, 0, 0.3);
+      }
+
+      .form-control:focus {
+        border-color: #d40000;
+        box-shadow: 0 0 0 0.25rem rgba(212, 0, 0, 0.25);
+      }
+
+      .logo-container {
+        text-align: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .logo {
+        width: 80px;
+        height: 80px;
+        background-color: #d40000;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+      }
+
+      .footer-links {
+        text-align: center;
+        margin-top: 1.5rem;
+      }
+
+      .footer-links a {
+        color: #6c757d;
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+
+      .footer-links a:hover {
+        color: #d40000;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4 login-container">
+          <div class="login-card p-4">
+            <div class="logo-container">
+              <div class="logo">
+                <img
+                  src="./PHP/LAYOUT/queijo.png"
+                  alt="Logo"
+                  height="100"
+                  width="100"
+                />
+              </div>
+            </div>
+
+            <h2 class="text-center mb-4">Acesso</h2>
+
+            <form id="loginForm">
+              <div class="mb-3">
+                <label for="txtLogin" class="form-label">Login</label>
+                <input
+                  type="text"
+                  name="txtLogin"
+                  class="form-control"
+                  id="txtLogin"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="txtSenha" class="form-label">Senha</label>
+                <input
+                  type="password"
+                  name="txtSenha"
+                  class="form-control"
+                  id="txtSenha"
+                  required
+                />
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-login w-100 py-2"
+                onclick="fazerLogin()"
+              >
+                Entrar
+              </button>
+
+              <div
+                id="mensagemErro"
+                class="alert alert-danger text-center mt-3 d-none"
+              >
+                Login e/ou senha incorretos
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- 🔥 SCRIPT COM DEBUG -->
+    <script>
+      // Service Worker
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then(() => console.log("Service Worker registrado"))
+          .catch((err) => console.log("Erro SW:", err));
+      }
+
+      // Função login COM DEBUG
+      async function fazerLogin() {
+        const usuario = document.getElementById("txtLogin").value;
+        const senha = document.getElementById("txtSenha").value;
+        const mensagemErro = document.getElementById("mensagemErro");
+
+        mensagemErro.classList.add("d-none");
+
+        console.log("🔍 DEBUG: Tentando login com:", { usuario, senha });
+        console.log(
+          "🔍 DEBUG: URL da API:",
+          "../PHP/BANCO/METODOS/api_login.php"
+        );
+
+        try {
+          const response = await fetch("../PHP/BANCO/METODOS/api_login.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ txtLogin: usuario, txtSenha: senha }),
+          });
+
+          console.log("🔍 DEBUG: Status da resposta:", response.status);
+          console.log("🔍 DEBUG: URL completa:", response.url);
+
+          const textoResposta = await response.text();
+          console.log("🔍 DEBUG: Resposta bruta:", textoResposta);
+
+          let resultado;
+          try {
+            resultado = JSON.parse(textoResposta);
+          } catch (e) {
+            console.error("🔍 DEBUG: Erro ao parsear JSON:", e);
+            mensagemErro.textContent = "Erro no servidor";
+            mensagemErro.classList.remove("d-none");
+            return;
+          }
+
+          console.log("🔍 DEBUG: Resultado parseado:", resultado);
+
+          if (resultado.success) {
+            console.log("🔍 DEBUG: Login bem-sucedido!");
+            localStorage.setItem(
+              "usuarioLogado",
+              JSON.stringify(resultado.user)
+            );
+            window.location.href = "Entrada_Saida.html"; // Note o 'E' maiúsculo
+          } else {
+            console.log("🔍 DEBUG: Login falhou:", resultado.error);
+            mensagemErro.textContent =
+              resultado.error || "Credenciais inválidas";
+            mensagemErro.classList.remove("d-none");
+          }
+        } catch (error) {
+          console.error("🔍 DEBUG: Erro completo:", error);
+          mensagemErro.textContent = "Erro de conexão";
+          mensagemErro.classList.remove("d-none");
+        }
+      }
+
+      // Enter submete formulário
+      document
+        .getElementById("loginForm")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") fazerLogin();
+        });
+    </script>
+  </body>
+</html>
